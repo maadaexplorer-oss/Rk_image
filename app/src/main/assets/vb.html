@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rk_image Storyboard Studio</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #141923;
+    --surface-2: #1c2333;
+    --surface-3: #242d42;
+    --border: #2a344a;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #f59e0b;
+    --accent-dark: #d97706;
+    --indigo: #6366f1;
+    --green: #10b981;
+    --red: #ef4444;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  body { padding-bottom: 76px; }
+
+  /* Header / Project Bar */
+  .project-bar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(17, 22, 34, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .project-select {
+    flex: 1; min-width: 0;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px; font-weight: 600;
+  }
+  .icon-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    white-space: nowrap;
+  }
+  .icon-btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--accent); color: #0b0e14;
+    border: none; border-radius: 10px;
+    padding: 10px 14px; font-weight: 700; font-size: 13.5px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary:active { background: var(--accent-dark); }
+  .btn-indigo {
+    background: var(--indigo); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 10px 14px; font-weight: 700; font-size: 13.5px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-green {
+    background: var(--green); color: #052e16;
+    border: none; border-radius: 10px;
+    padding: 10px 14px; font-weight: 700; font-size: 13.5px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-secondary {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 12px; font-weight: 600; font-size: 13px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.16); color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 10px;
+    padding: 8px 11px; font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-block { width: 100%; }
+
+  /* Layout */
+  .view { display: none; padding: 12px; max-width: 780px; margin: 0 auto; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700;
+    margin: 0 0 8px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-sub {
+    font-size: 12px; color: var(--muted); margin: -4px 0 10px 0;
+  }
+
+  /* Forms */
+  label.field-label {
+    display: block; font-size: 12px; font-weight: 600; color: #cbd5e1;
+    margin: 9px 0 4px 0;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+  }
+  textarea { resize: vertical; min-height: 76px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  /* Stats pills */
+  .stats-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .stat-pill {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 10px; font-size: 11.5px; color: #cbd5e1;
+  }
+  .stat-pill b { color: var(--accent); }
+
+  /* Chips */
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    background: var(--surface-2);
+    color: #cbd5e1;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    user-select: none;
+  }
+  .chip.active {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: var(--accent);
+    color: #fde68a;
+  }
+  .chip img.mini-ava {
+    width: 18px; height: 18px; border-radius: 50%; object-fit: cover;
+  }
+
+  /* Scene Strip (Section 2) */
+  .scene-strip {
+    display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 8px 0;
+    scrollbar-width: none;
+  }
+  .scene-strip::-webkit-scrollbar { display: none; }
+  .scene-pill {
+    flex: 0 0 auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 12.5px; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .scene-pill.active {
+    background: var(--accent); color: #0b0e14; border-color: var(--accent);
+  }
+  .scene-pill .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+  }
+
+  /* Accordions inside Unified Scene Editor */
+  details.acc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  details.acc > summary {
+    list-style: none;
+    padding: 12px 13px;
+    font-weight: 700; font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface);
+  }
+  details.acc > summary::-webkit-details-marker { display: none; }
+  details.acc > summary::after {
+    content: "▾"; color: var(--accent); font-size: 16px; transition: transform 0.2s;
+  }
+  details.acc[open] > summary::after { transform: rotate(180deg); }
+  .acc-body { padding: 0 13px 13px 13px; border-top: 1px solid var(--border); }
+
+  /* Image Upload Box */
+  .img-box {
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    padding: 10px;
+    text-align: center;
+    position: relative;
+  }
+  .img-preview {
+    width: 100%; max-height: 220px; object-fit: cover;
+    border-radius: 8px; display: block; margin-bottom: 8px;
+  }
+  .thumb-sm {
+    width: 52px; height: 52px; border-radius: 9px; object-fit: cover;
+    background: var(--surface-3); flex-shrink: 0; border: 1px solid var(--border);
+  }
+  .thumb-placeholder {
+    width: 52px; height: 52px; border-radius: 9px;
+    background: var(--surface-3); flex-shrink: 0; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+
+  /* Asset Cards */
+  .asset-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .asset-info { flex: 1; min-width: 0; }
+  .asset-name { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+  .asset-desc {
+    font-size: 12px; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* Segmented Sub-tabs */
+  .seg-bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 11px; padding: 4px; margin-bottom: 12px;
+  }
+  .seg-btn {
+    background: transparent; color: var(--muted); border: none;
+    border-radius: 8px; padding: 9px; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--accent); color: #0b0e14; }
+
+  /* Preview Grid (Section 9) */
+  .preview-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .preview-grid.cols-2 { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .sb-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .sb-frame {
+    position: relative;
+    background: linear-gradient(135deg, #161d2b, #0f131d);
+    aspect-ratio: 16 / 9;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .sb-frame img { width: 100%; height: 100%; object-fit: cover; }
+  .sb-badge {
+    position: absolute; top: 7px; left: 7px;
+    background: rgba(11, 14, 20, 0.86); color: var(--accent);
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    border-radius: 7px; padding: 2px 8px; font-size: 11px; font-weight: 700;
+  }
+  .sb-cam {
+    position: absolute; bottom: 7px; right: 7px;
+    background: rgba(11, 14, 20, 0.85); color: #e2e8f0;
+    border-radius: 6px; padding: 2px 7px; font-size: 10.5px; font-weight: 600;
+  }
+  .sb-body { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .sb-prompt-snip {
+    background: var(--surface-2); border-radius: 7px; padding: 7px;
+    font-size: 11.5px; color: #cbd5e1;
+    max-height: 68px; overflow: hidden;
+  }
+
+  /* Export Grid (Section 10) */
+  .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .export-tile {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 11px; padding: 12px 10px;
+    text-align: left; color: var(--text); cursor: pointer;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .export-tile:active { border-color: var(--accent); }
+  .export-tile .et-icon { font-size: 20px; }
+  .export-tile .et-title { font-weight: 700; font-size: 13px; }
+  .export-tile .et-sub { font-size: 11px; color: var(--muted); }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: #111622;
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 4px;
+  }
+  .nav-item {
+    background: transparent; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 11px; font-weight: 600; padding: 5px 2px; cursor: pointer;
+    border-radius: 8px;
+  }
+  .nav-item .ni-ic { font-size: 18px; line-height: 1.1; }
+  .nav-item.active { color: var(--accent); background: rgba(245, 158, 11, 0.1); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #fff; border: 1px solid var(--accent);
+    border-radius: 999px; padding: 8px 16px; font-size: 12.5px; font-weight: 600;
+    z-index: 100; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    white-space: nowrap;
+  }
+  .toast.show { display: block; }
+
+  /* Prompt Box */
+  .prompt-output {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px; line-height: 1.5;
+    background: #0d121c; border: 1px solid #334155; color: #e2e8f0;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    z-index: 80; display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    background: var(--surface); border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0; width: 100%; max-width: 720px;
+    max-height: 88vh; overflow-y: auto; padding: 14px;
+  }
+
+  /* Print / PDF Export Styles (Section 10) */
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff !important; color: #111 !important; padding: 0 !important; }
+    .project-bar, .view, .bottom-nav, .toast, .modal-backdrop { display: none !important; }
+    #printArea { display: block !important; padding: 16px; font-family: sans-serif; color: #111; }
+    .p-header { border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 14px; }
+    .p-scene {
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px;
+      margin-bottom: 14px; page-break-inside: avoid;
+    }
+    .p-img { max-width: 100%; max-height: 220px; border-radius: 6px; margin: 6px 0; display: block; }
+    .p-prompt { background: #f1f5f9; padding: 8px; border-radius: 6px; font-size: 11.5px; margin-top: 6px; }
+    .p-meta { font-size: 12px; color: #334155; margin: 4px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Project Switcher Bar -->
+<div class="project-bar">
+  <select id="projectSelect" class="project-select" onchange="switchProject(this.value)"></select>
+  <button class="icon-btn" onclick="createNewProject()" title="New Project">+ नया</button>
+  <button class="icon-btn" onclick="renameCurrentProject()" title="Rename">✏️</button>
+  <button class="icon-btn" onclick="deleteCurrentProject()" title="Delete Project">🗑️</button>
+</div>
+
+<!-- ==================== VIEW 1: STORY TO SCENES (Section 1) ==================== -->
+<div id="view-story" class="view active">
+  <div class="stats-row" id="storyStats"></div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>1. Story to Scenes – कहानी को Scenes में बाँटें</span>
+    </div>
+    <div class="card-sub">अपनी पूरी कहानी नीचे Paste करें। ऐप अपने-आप Scene 1, Scene 2, Scene 3 तैयार करेगा और क्रम बनाए रखेगा।</div>
+
+    <textarea id="storyInput" rows="8" placeholder="यहाँ अपनी पूरी कहानी लिखें या Paste करें...&#10;&#10;उदाहरण: रात का समय था। रामू पुराने रेलवे स्टेशन पर खड़ा था। अचानक जंगल की तरफ से चौकीदार लालटेन लेकर आया..."></textarea>
+
+    <div class="grid-2" style="margin-top:8px;">
+      <div>
+        <label class="field-label">Scene Split Mode</label>
+        <select id="splitMode">
+          <option value="auto">Auto Smart (संतुलित)</option>
+          <option value="detailed">Detailed (हर घटना अलग Scene)</option>
+          <option value="compact">Compact (पैराग्राफ अनुसार)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Default Art Style</label>
+        <select id="defaultStyleSelect">
+          <option value="2D Indian Comic Style">2D Indian Comic Style</option>
+          <option value="Cinematic Realistic">Cinematic Realistic</option>
+          <option value="Graphic Novel Illustration">Graphic Novel Illustration</option>
+          <option value="3D Pixar Animation Style">3D Pixar Animation Style</option>
+          <option value="Anime Style">Anime Style</option>
+          <option value="Dark Horror Cinematic">Dark Horror Cinematic</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:4px;">
+      <div>
+        <label class="field-label">Default Aspect Ratio & Quality</label>
+        <select id="defaultRatioSelect">
+          <option value="4K Ultra Detailed, 16:9">4K Ultra Detailed, 16:9 (YouTube)</option>
+          <option value="4K Ultra Detailed, 9:16">4K Ultra Detailed, 9:16 (Shorts/Reels)</option>
+          <option value="4K Ultra Detailed, 1:1">4K Ultra Detailed, 1:1 (Square)</option>
+          <option value="8K Cinematic, 16:9">8K Cinematic, 16:9</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Split Action</label>
+        <select id="splitActionMode">
+          <option value="replace">पुराने Scenes बदलें (Replace)</option>
+          <option value="append">नीचे जोड़ें (Append)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;">
+      <button class="btn-primary" style="flex:1;" onclick="splitStoryToScenes()">✨ कहानी से Scenes बनाएँ</button>
+      <button class="btn-secondary" onclick="loadSampleStory()">🧪 Sample</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>तैयार Scenes की सूची</span>
+      <button class="btn-secondary btn-sm" onclick="switchView('editor')">Scene Editor खोलें →</button>
+    </div>
+    <div id="storySceneList"></div>
+  </div>
+</div>
+
+<!-- ==================== VIEW 2: UNIFIED SCENE EDITOR (Sections 2, 6, 7, 8) ==================== -->
+<div id="view-editor" class="view">
+  <!-- Section 2: Scene Manager -->
+  <div class="card" style="padding:10px 12px;">
+    <div class="row-between" style="margin-bottom:6px;">
+      <strong style="font-size:13.5px;">2. Scene Manager</strong>
+      <button class="btn-primary btn-sm" onclick="addNewScene()">+ नया Scene</button>
+    </div>
+    <div class="scene-strip" id="sceneStrip"></div>
+    <div class="row" id="sceneToolbar" style="margin-top:4px;">
+      <button class="btn-secondary btn-sm" onclick="moveCurrentScene(-1)">↑ ऊपर</button>
+      <button class="btn-secondary btn-sm" onclick="moveCurrentScene(1)">↓ नीचे</button>
+      <button class="btn-secondary btn-sm" onclick="duplicateCurrentScene()">📋 Duplicate</button>
+      <button class="btn-danger btn-sm" onclick="deleteCurrentScene()">🗑️ Delete</button>
+      <button class="btn-green btn-sm" style="margin-left:auto;" onclick="saveActiveScene(true)">💾 Save</button>
+    </div>
+  </div>
+
+  <div id="editorEmptyState" class="card" style="display:none; text-align:center; padding:24px;">
+    <p style="color:var(--muted); margin-top:0;">अभी कोई Scene नहीं है। Story टैब से कहानी बाँटें या नया Scene जोड़ें।</p>
+    <button class="btn-primary" onclick="addNewScene()">+ पहला Scene बनाएँ</button>
+  </div>
+
+  <div id="editorBody">
+    <!-- Scene Story & Attached Image -->
+    <div class="card">
+      <div class="card-title">
+        <span id="editorSceneHeading">Scene 1</span>
+        <span style="font-size:11.5px; color:var(--green);" id="saveBadge">Auto-saved</span>
+      </div>
+
+      <label class="field-label">Scene का नाम / Title</label>
+      <input type="text" id="scTitle" placeholder="जैसे: रेलवे स्टेशन पर रहस्यमयी मुलाकात" oninput="onSceneFieldChange()">
+
+      <label class="field-label">Scene की कहानी / विवरण (Scene Description)</label>
+      <textarea id="scStory" rows="3" placeholder="इस Scene में क्या हो रहा है..." oninput="onSceneFieldChange()"></textarea>
+
+      <label class="field-label">Scene Image (Generated तस्वीर यहाँ लगाएँ)</label>
+      <div class="img-box">
+        <img id="scImagePreview" class="img-preview" style="display:none;" alt="Scene Preview">
+        <div class="row" style="justify-content:center;">
+          <label class="btn-secondary btn-sm" style="cursor:pointer;">
+            📷 Image चुनें / लगाएँ
+            <input type="file" id="scImageFile" accept="image/*" style="display:none;" onchange="handleSceneImageUpload(event)">
+          </label>
+          <button class="btn-danger btn-sm" id="scImageRemoveBtn" style="display:none;" onclick="removeSceneImage()">हटाएँ</button>
+        </div>
+      </div>
+
+      <!-- Quick Character & Background Picker (Sections 3 & 5) -->
+      <div class="row-between" style="margin-top:12px;">
+        <label class="field-label" style="margin:0;">इस Scene के Characters (Section 3)</label>
+        <button class="btn-secondary btn-sm" onclick="openAssetTab('characters')">+ Manage</button>
+      </div>
+      <div class="chip-wrap" id="sceneCharChips"></div>
+
+      <div class="row-between" style="margin-top:12px;">
+        <label class="field-label" style="margin:0;">इस Scene का Background (Section 5)</label>
+        <button class="btn-secondary btn-sm" onclick="openAssetTab('backgrounds')">+ Manage</button>
+      </div>
+      <select id="scBackgroundSelect" style="margin-top:5px;" onchange="onSceneBackgroundSelect()">
+        <option value="">-- Background चुनें --</option>
+      </select>
+    </div>
+
+    <!-- Section 6: Camera & Action -->
+    <details class="acc" open>
+      <summary>🎥 6. Camera & Action – कैमरा और गतिविधि</summary>
+      <div class="acc-body">
+        <label class="field-label">Camera Angle चुनें</label>
+        <div class="chip-wrap" id="cameraChips"></div>
+
+        <label class="field-label">Character क्या कर रहा है? (Action Detail)</label>
+        <input type="text" id="scAction" placeholder="जैसे: लालटेन पकड़कर आगे बढ़ रहा है" oninput="onSceneFieldChange()">
+
+        <label class="field-label">किस दिशा में देख रहा है? (Gaze / Direction)</label>
+        <input type="text" id="scLooking" placeholder="जैसे: बाईं तरफ अंधेरे जंगल की ओर" oninput="onSceneFieldChange()">
+        <div class="chip-wrap" id="lookingChips"></div>
+
+        <label class="field-label">कहाँ खड़ा / बैठा है? (Character Position)</label>
+        <input type="text" id="scPosition" placeholder="जैसे: फ्रेम के बीच में (Center Foreground)" oninput="onSceneFieldChange()">
+        <div class="chip-wrap" id="positionChips"></div>
+
+        <label class="field-label">चेहरे का Expression क्या है?</label>
+        <input type="text" id="scExpression" placeholder="जैसे: डरा हुआ और हैरान (Scared & Shocked)" oninput="onSceneFieldChange()">
+        <div class="chip-wrap" id="expressionChips"></div>
+      </div>
+    </details>
+
+    <!-- Section 8: Image Detail Option -->
+    <details class="acc">
+      <summary>🖼️ 8. Image Detail Option – तस्वीर की पूरी जानकारी (10 विकल्प)</summary>
+      <div class="acc-body">
+        <label class="field-label">1. Image Subject (तस्वीर में क्या दिखेगा)</label>
+        <input type="text" id="imgSubject" placeholder="जैसे: रामू हाथ में लालटेन लिए अकेला खड़ा है" oninput="onSceneFieldChange()">
+
+        <label class="field-label">2. Background Detail (पीछे का वातावरण)</label>
+        <textarea id="imgBgDetail" rows="2" placeholder="पीछे का माहौल, इमारत, मौसम, वस्तुएँ..." oninput="onSceneFieldChange()"></textarea>
+
+        <label class="field-label">3. Lighting (रोशनी कैसी होगी)</label>
+        <input type="text" id="imgLighting" placeholder="जैसे: Dark Moonlight, Warm Lantern Glow" oninput="onSceneFieldChange()">
+        <div class="chip-wrap" id="lightingChips"></div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">4. Camera Angle</label>
+            <input type="text" id="imgCameraMirror" placeholder="Camera Angle" oninput="onMirrorFieldChange('cameraAngle', this.value)">
+          </div>
+          <div>
+            <label class="field-label">5. Character Position</label>
+            <input type="text" id="imgPosMirror" placeholder="Character कहाँ होगा" oninput="onMirrorFieldChange('position', this.value)">
+          </div>
+        </div>
+
+        <label class="field-label">6. Action Detail (तस्वीर में क्या हो रहा होगा)</label>
+        <input type="text" id="imgActionMirror" placeholder="Action Detail" oninput="onMirrorFieldChange('action', this.value)">
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">7. Image Style (2D, Cinematic आदि)</label>
+            <input type="text" id="imgStyle" placeholder="2D Indian Comic Style" oninput="onSceneFieldChange()">
+          </div>
+          <div>
+            <label class="field-label">8. Image Quality & Ratio</label>
+            <input type="text" id="imgQuality" placeholder="4K Ultra Detailed, 16:9" oninput="onSceneFieldChange()">
+          </div>
+        </div>
+        <div class="chip-wrap" id="styleQuickChips"></div>
+
+        <label class="field-label">9. Negative Prompt (क्या नहीं दिखना चाहिए)</label>
+        <textarea id="imgNegative" rows="2" placeholder="blurry, deformed hands, extra fingers, watermark, text, low quality" oninput="onSceneFieldChange()"></textarea>
+        <div class="chip-wrap" id="negativeChips"></div>
+      </div>
+    </details>
+
+    <!-- Section 7: Image Prompt Generator -->
+    <div class="card" style="border-color: rgba(245, 158, 11, 0.45);">
+      <div class="card-title">
+        <span>✨ 7. Final Image Prompt Generator</span>
+        <button class="btn-secondary btn-sm" onclick="rebuildFinalPrompt(true)">⚡ Auto Build</button>
+      </div>
+      <div class="card-sub">Character Detail + Background + Scene + Camera + Action + Lighting + Style मिलाकर Final Prompt तैयार होता है।</div>
+
+      <label class="field-label">10. Final Image Prompt (Edit / Copy / Save)</label>
+      <textarea id="finalPromptBox" class="prompt-output" rows="6" oninput="onManualPromptEdit()"></textarea>
+
+      <div class="row" style="margin-top:10px;">
+        <button class="btn-primary" style="flex:1;" onclick="copyFinalPrompt()">📋 Copy Prompt</button>
+        <button class="btn-indigo" style="flex:1;" onclick="sendToImageGen()">🎨 Copy & Image Gen</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn-secondary btn-sm" style="flex:1;" onclick="copyNegativePrompt()">🚫 Copy Negative</button>
+        <button class="btn-green btn-sm" style="flex:1;" onclick="saveActiveScene(true)">💾 Save Scene</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== VIEW 3: ASSETS (Sections 3, 4 & 5) ==================== -->
+<div id="view-assets" class="view">
+  <div class="seg-bar">
+    <button class="seg-btn active" id="segCharBtn" onclick="switchAssetSubTab('characters')">👤 Characters (3 & 4)</button>
+    <button class="seg-btn" id="segBgBtn" onclick="switchAssetSubTab('backgrounds')">🏞️ Backgrounds (5)</button>
+  </div>
+
+  <!-- Characters Sub-Tab (Section 3 + Section 4) -->
+  <div id="asset-characters">
+    <div class="row-between" style="margin-bottom:10px;">
+      <strong>3. Character Manager</strong>
+      <button class="btn-primary btn-sm" onclick="openCharacterModal()">+ नया Character</button>
+    </div>
+    <div id="characterList"></div>
+  </div>
+
+  <!-- Backgrounds Sub-Tab (Section 5) -->
+  <div id="asset-backgrounds" style="display:none;">
+    <div class="card" style="padding:10px 12px;">
+      <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">Quick Background Presets (1 Tap में जोड़ें)</div>
+      <div class="chip-wrap" id="bgPresetChips"></div>
+    </div>
+    <div class="row-between" style="margin-bottom:10px;">
+      <strong>5. Background Manager</strong>
+      <button class="btn-primary btn-sm" onclick="openBackgroundModal()">+ नया Background</button>
+    </div>
+    <div id="backgroundList"></div>
+  </div>
+</div>
+
+<!-- ==================== VIEW 4: PREVIEW & EXPORT (Sections 9 & 10) ==================== -->
+<div id="view-preview" class="view">
+  <!-- Section 10: Export Storyboard -->
+  <div class="card">
+    <div class="card-title">📤 10. Export Storyboard & Backup</div>
+    <div class="export-grid">
+      <button class="export-tile" onclick="exportPDF()">
+        <span class="et-icon">📄</span>
+        <span class="et-title">PDF Export</span>
+        <span class="et-sub">Images + Scenes + Prompts</span>
+      </button>
+      <button class="export-tile" onclick="exportFullText()">
+        <span class="et-icon">📝</span>
+        <span class="et-title">Text Export</span>
+        <span class="et-sub">पूरी कहानी और विवरण (.txt)</span>
+      </button>
+      <button class="export-tile" onclick="exportAllPrompts()">
+        <span class="et-icon">✨</span>
+        <span class="et-title">सभी Prompts Export</span>
+        <span class="et-sub">केवल Image Prompts (.txt)</span>
+      </button>
+      <button class="export-tile" onclick="exportSceneList()">
+        <span class="et-icon">📋</span>
+        <span class="et-title">Scene List Export</span>
+        <span class="et-sub">क्रमबद्ध Scene सूची (.txt)</span>
+      </button>
+      <button class="export-tile" onclick="exportProjectBackup()">
+        <span class="et-icon">💾</span>
+        <span class="et-title">Project Backup</span>
+        <span class="et-sub">पूरा डेटा + Images (.json)</span>
+      </button>
+      <label class="export-tile" style="cursor:pointer;">
+        <span class="et-icon">📂</span>
+        <span class="et-title">Project दोबारा खोलें</span>
+        <span class="et-sub">Backup .json फ़ाइल चुनें</span>
+        <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" onchange="importProjectBackup(event)">
+      </label>
+    </div>
+  </div>
+
+  <!-- Section 9: Storyboard Preview -->
+  <div class="row-between" style="margin:12px 0 8px 0;">
+    <strong>🎬 9. Storyboard Preview</strong>
+    <div class="row">
+      <button class="btn-secondary btn-sm" id="btnCols1" onclick="setPreviewCols(1)">1-Col</button>
+      <button class="btn-secondary btn-sm" id="btnCols2" onclick="setPreviewCols(2)">2-Col</button>
+    </div>
+  </div>
+  <div id="previewGrid" class="preview-grid"></div>
+</div>
+
+<!-- ==================== MODAL: CHARACTER DETAIL PROMPT (Sections 3 & 4) ==================== -->
+<div class="modal-backdrop" id="charModal">
+  <div class="modal-sheet">
+    <div class="row-between" style="margin-bottom:8px;">
+      <strong style="font-size:15px;">👤 4. Character Detail Prompt</strong>
+      <button class="btn-secondary btn-sm" onclick="closeModal('charModal')">✕ बंद</button>
+    </div>
+    <input type="hidden" id="chEditId">
+
+    <label class="field-label">Character Reference Image</label>
+    <div class="img-box">
+      <img id="chImgPreview" class="img-preview" style="display:none; max-height:150px;" alt="Character">
+      <div class="row" style="justify-content:center;">
+        <label class="btn-secondary btn-sm" style="cursor:pointer;">
+          📷 Reference Image चुनें
+          <input type="file" id="chImgInput" accept="image/*" style="display:none;" onchange="handleCharImageUpload(event)">
+        </label>
+        <button class="btn-danger btn-sm" id="chImgRemove" style="display:none;" onclick="removeCharImage()">हटाएँ</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label class="field-label">1. Name (Character का नाम)*</label>
+        <input type="text" id="chName" placeholder="जैसे: रामू" oninput="updateCharPromptPreview()">
+      </div>
+      <div>
+        <label class="field-label">2. Age (उम्र)</label>
+        <input type="text" id="chAge" placeholder="जैसे: 28 years old" oninput="updateCharPromptPreview()">
+      </div>
+    </div>
+
+    <label class="field-label">3. Face (चेहरे का विवरण)</label>
+    <input type="text" id="chFace" placeholder="जैसे: wheatish skin, sharp jawline, light stubble" oninput="updateCharPromptPreview()">
+
+    <div class="grid-2">
+      <div>
+        <label class="field-label">4. Hair (बालों का विवरण)</label>
+        <input type="text" id="chHair" placeholder="जैसे: messy black short hair" oninput="updateCharPromptPreview()">
+      </div>
+      <div>
+        <label class="field-label">5. Eyes (आँखों का विवरण)</label>
+        <input type="text" id="chEyes" placeholder="जैसे: dark brown expressive eyes" oninput="updateCharPromptPreview()">
+      </div>
+    </div>
+
+    <label class="field-label">6. Clothes (कपड़ों का विवरण)</label>
+    <input type="text" id="chClothes" placeholder="जैसे: faded blue kurta, dark trousers, shawl" oninput="updateCharPromptPreview()">
+
+    <div class="grid-2">
+      <div>
+        <label class="field-label">7. Shoes (जूते)</label>
+        <input type="text" id="chShoes" placeholder="जैसे: worn-out brown leather sandals" oninput="updateCharPromptPreview()">
+      </div>
+      <div>
+        <label class="field-label">8. Body (सामान्य शारीरिक विवरण)</label>
+        <input type="text" id="chBody" placeholder="जैसे: lean medium build, average height" oninput="updateCharPromptPreview()">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label class="field-label">9. Identity (खास पहचान)</label>
+        <input type="text" id="chIdentity" placeholder="जैसे: scar near left eyebrow, brass watch" oninput="updateCharPromptPreview()">
+      </div>
+      <div>
+        <label class="field-label">10. Art Style (चित्र की शैली)</label>
+        <input type="text" id="chArtStyle" placeholder="जैसे: 2D Indian Comic Style" oninput="updateCharPromptPreview()">
+      </div>
+    </div>
+
+    <label class="field-label">Auto-Generated Reusable Character Prompt</label>
+    <textarea id="chPromptPreview" class="prompt-output" rows="3" readonly></textarea>
+
+    <div class="row" style="margin-top:10px;">
+      <button class="btn-secondary" onclick="copyTextValue(document.getElementById('chPromptPreview').value)">📋 Copy Prompt</button>
+      <button class="btn-primary" style="flex:1;" onclick="saveCharacterModal()">💾 Character Save करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: BACKGROUND MANAGER (Section 5) ==================== -->
+<div class="modal-backdrop" id="bgModal">
+  <div class="modal-sheet">
+    <div class="row-between" style="margin-bottom:8px;">
+      <strong style="font-size:15px;">🏞️ 5. Background Detail</strong>
+      <button class="btn-secondary btn-sm" onclick="closeModal('bgModal')">✕ बंद</button>
+    </div>
+    <input type="hidden" id="bgEditId">
+
+    <label class="field-label">Background Reference Image</label>
+    <div class="img-box">
+      <img id="bgImgPreview" class="img-preview" style="display:none; max-height:150px;" alt="Background">
+      <div class="row" style="justify-content:center;">
+        <label class="btn-secondary btn-sm" style="cursor:pointer;">
+          📷 Reference Image चुनें
+          <input type="file" id="bgImgInput" accept="image/*" style="display:none;" onchange="handleBgImageUpload(event)">
+        </label>
+        <button class="btn-danger btn-sm" id="bgImgRemove" style="display:none;" onclick="removeBgImage()">हटाएँ</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label class="field-label">जगह का नाम (Name)*</label>
+        <input type="text" id="bgName" placeholder="जैसे: पुराना रेलवे स्टेशन">
+      </div>
+      <div>
+        <label class="field-label">Category</label>
+        <select id="bgCategory">
+          <option value="गाँव">गाँव</option>
+          <option value="जंगल">जंगल</option>
+          <option value="पुराना घर">पुराना घर</option>
+          <option value="रेलवे स्टेशन">रेलवे स्टेशन</option>
+          <option value="ईंट का भट्ठा">ईंट का भट्ठा</option>
+          <option value="कमरा">कमरा</option>
+          <option value="सड़क">सड़क</option>
+          <option value="अन्य">अन्य</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="field-label">Background Environment Prompt (विस्तृत विवरण)</label>
+    <textarea id="bgDetail" rows="3" placeholder="जैसे: deserted old Indian rural railway station at night, flickering yellow platform lamp, rusty iron bench, foggy railway tracks, distant trees"></textarea>
+
+    <label class="field-label">Default Lighting / Mood</label>
+    <input type="text" id="bgLighting" placeholder="जैसे: Eerie foggy moonlight with warm flickering street lamp">
+
+    <div class="row" style="margin-top:12px;">
+      <button class="btn-primary btn-block" onclick="saveBackgroundModal()">💾 Background Save करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- Print Area (Hidden on screen, visible in PDF Export) -->
+<div id="printArea"></div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-story" onclick="switchView('story')">
+    <span class="ni-ic">📖</span><span>Story</span>
+  </button>
+  <button class="nav-item" id="nav-editor" onclick="switchView('editor')">
+    <span class="ni-ic">🎬</span><span>Editor</span>
+  </button>
+  <button class="nav-item" id="nav-assets" onclick="switchView('assets')">
+    <span class="ni-ic">👥</span><span>Assets</span>
+  </button>
+  <button class="nav-item" id="nav-preview" onclick="switchView('preview')">
+    <span class="ni-ic">🖼️</span><span>Preview</span>
+  </button>
+</nav>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'rk_storyboard_studio_v2';
+
+  const CAMERA_OPTIONS = [
+    'Close-up Shot', 'Medium Shot', 'Wide Shot', 'Extreme Wide Shot',
+    'Low Angle', 'High Angle', 'Top View', 'Side View'
+  ];
+  const LOOKING_PRESETS = ['Camera की तरफ', 'Left (बाएँ)', 'Right (दाएँ)', 'Up (ऊपर)', 'Down (नीचे)', 'Behind (पीछे)'];
+  const POSITION_PRESETS = ['Center Foreground', 'Left Side', 'Right Side', 'Background', 'Sitting', 'Walking Forward'];
+  const EXPRESSION_PRESETS = ['Scared (डरा हुआ)', 'Shocked (हैरान)', 'Serious (गंभीर)', 'Angry (गुस्से में)', 'Happy (खुश)', 'Sad (उदास)', 'Mysterious (रहस्यमयी)'];
+  const LIGHTING_PRESETS = ['Dark Horror Night', 'Moonlight & Fog', 'Warm Lantern Glow', 'Golden Hour Sunset', 'Morning Mist', 'Cinematic Rim Light', 'Dramatic Shadows'];
+  const STYLE_PRESETS = ['2D Indian Comic Style', 'Cinematic Realistic', 'Graphic Novel', '3D Pixar Style', 'Anime', 'Dark Noir'];
+  const NEGATIVE_PRESETS = ['blurry', 'deformed hands', 'extra fingers', 'watermark', 'text', 'bad anatomy', 'low quality', 'distorted face'];
+
+  const BG_PRESETS = [
+    { name: 'गाँव', cat: 'गाँव', detail: 'quiet Indian village mud lane, clay houses with tiled roofs, neem trees, lantern glow in the evening', lighting: 'Warm dusk twilight' },
+    { name: 'जंगल', cat: 'जंगल', detail: 'dense eerie Indian forest at night, tall banyan and sal trees, hanging roots, thick ground mist', lighting: 'Cold silver moonlight filtering through trees' },
+    { name: 'पुराना घर', cat: 'पुराना घर', detail: 'abandoned old Indian haveli with cracked plaster walls, wooden carved doors, cobwebs, dim veranda', lighting: 'Dim eerie shadows and warm oil lamp' },
+    { name: 'रेलवे स्टेशन', cat: 'रेलवे स्टेशन', detail: 'deserted rural Indian railway station at midnight, rusty bench, flickering yellow bulb, misty railway tracks', lighting: 'Flickering warm platform lamp in dark fog' },
+    { name: 'ईंट का भट्ठा', cat: 'ईंट का भट्ठा', detail: 'old Indian brick kiln (eent bhatta) with tall smoking chimney, stacked red bricks, dusty open field at night', lighting: 'Orange firelight glow against dark night sky' },
+    { name: 'कमरा', cat: 'कमरा', detail: 'modest Indian bedroom with wooden cot, old wall clock, peeling paint, window with iron bars', lighting: 'Soft warm tungsten indoor light' },
+    { name: 'सड़क', cat: 'सड़क', detail: 'lonely rural Indian asphalt road lined with trees, distant milestone, swirling dust and mist', lighting: 'Overcast dramatic twilight' }
+  ];
+
+  let state = {
+    activeProjectId: null,
+    projects: [],
+    previewCols: 1
+  };
+  let activeSceneId = null;
+  let tempCharImg = '';
+  let tempBgImg = '';
+  let toastTimer = null;
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function createEmptyProject(name) {
+    const pId = uid('proj');
+    const sId = uid('sc');
+    return {
+      id: pId,
+      name: name || 'मेरी कहानी 1',
+      storyText: '',
+      defaultStyle: '2D Indian Comic Style',
+      defaultQuality: '4K Ultra Detailed, 16:9',
+      characters: [],
+      backgrounds: [],
+      scenes: [createEmptyScene(1, '2D Indian Comic Style', '4K Ultra Detailed, 16:9', sId)]
+    };
+  }
+
+  function createEmptyScene(num, style, quality, forcedId) {
+    return {
+      id: forcedId || uid('sc'),
+      title: 'Scene ' + num,
+      story: '',
+      imageData: '',
+      characterIds: [],
+      backgroundId: '',
+      cameraAngle: 'Medium Shot',
+      action: '',
+      looking: '',
+      position: '',
+      expression: '',
+      imageSubject: '',
+      bgDetail: '',
+      lighting: '',
+      imageStyle: style || '2D Indian Comic Style',
+      imageQuality: quality || '4K Ultra Detailed, 16:9',
+      negativePrompt: 'blurry, deformed hands, extra fingers, watermark, text, low quality',
+      finalPrompt: '',
+      manualPrompt: false
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+          state = parsed;
+        }
+      }
+    } catch (e) {}
+
+    if (!state.projects || state.projects.length === 0) {
+      const p = createEmptyProject('मेरी पहली कहानी');
+      state.projects = [p];
+      state.activeProjectId = p.id;
+    }
+    if (!getProject()) {
+      state.activeProjectId = state.projects[0].id;
+    }
+    const proj = getProject();
+    activeSceneId = proj.scenes.length > 0 ? proj.scenes[0].id : null;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('Storage full! कृपया पुरानी बड़ी images हटाएँ या Backup लें');
+    }
+  }
+
+  function getProject() {
+    return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0];
+  }
+
+  function getActiveScene() {
+    const proj = getProject();
+    if (!proj || !proj.scenes.length) return null;
+    let sc = proj.scenes.find(s => s.id === activeSceneId);
+    if (!sc) {
+      sc = proj.scenes[0];
+      activeSceneId = sc.id;
+    }
+    return sc;
+  }
+
+  function showToast(msg) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.showToast === 'function') {
+      // Also show subtle web toast for immediate visual feedback
+    }
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  window.copyTextValue = function(text) {
+    if (!text || !text.trim()) {
+      showToast('Copy करने के लिए कोई text नहीं है');
+      return;
+    }
+    if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+      window.AndroidBridge.copyText(text);
+      showToast('Prompt Copied!');
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Copied!')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  };
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('Copied!'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function saveFileDownload(fileName, content, mimeType) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveTextFile === 'function') {
+      window.AndroidBridge.saveTextFile(fileName, content, mimeType || 'text/plain');
+      showToast('Downloads में Save हो गया: ' + fileName);
+      return;
+    }
+    const blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Downloaded: ' + fileName);
+  }
+
+  function compressImageFile(file, maxSize, callback) {
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width, h = img.height;
+        if (w > maxSize || h > maxSize) {
+          if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+          else { w = Math.round(w * maxSize / h); h = maxSize; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = function() { callback(ev.target.result); };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ==================== PROJECT MANAGEMENT ====================
+  function renderProjectBar() {
+    const sel = document.getElementById('projectSelect');
+    sel.innerHTML = '';
+    state.projects.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = '🎬 ' + p.name + ' (' + p.scenes.length + ')';
+      if (p.id === state.activeProjectId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  window.switchProject = function(id) {
+    state.activeProjectId = id;
+    const proj = getProject();
+    activeSceneId = proj.scenes.length ? proj.scenes[0].id : null;
+    saveState();
+    renderAll();
+    showToast('Project खुला: ' + proj.name);
+  };
+
+  window.createNewProject = function() {
+    const name = prompt('नए Storyboard Project का नाम लिखें:', 'नई कहानी ' + (state.projects.length + 1));
+    if (!name || !name.trim()) return;
+    const p = createEmptyProject(name.trim());
+    state.projects.push(p);
+    state.activeProjectId = p.id;
+    activeSceneId = p.scenes[0].id;
+    saveState();
+    renderAll();
+    showToast('नया Project बन गया!');
+  };
+
+  window.renameCurrentProject = function() {
+    const proj = getProject();
+    const name = prompt('Project का नया नाम:', proj.name);
+    if (!name || !name.trim()) return;
+    proj.name = name.trim();
+    saveState();
+    renderProjectBar();
+    showToast('नाम बदल दिया गया');
+  };
+
+  window.deleteCurrentProject = function() {
+    if (state.projects.length <= 1) {
+      showToast('कम से कम 1 Project रहना ज़रूरी है');
+      return;
+    }
+    const proj = getProject();
+    if (!confirm('क्या आप "' + proj.name + '" को Delete करना चाहते हैं?')) return;
+    state.projects = state.projects.filter(p => p.id !== proj.id);
+    state.activeProjectId = state.projects[0].id;
+    activeSceneId = state.projects[0].scenes[0] ? state.projects[0].scenes[0].id : null;
+    saveState();
+    renderAll();
+    showToast('Project Delete हो गया');
+  };
+
+  // ==================== NAVIGATION ====================
+  window.switchView = function(viewName) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('view-' + viewName).classList.add('active');
+    document.getElementById('nav-' + viewName).classList.add('active');
+    window.scrollTo(0, 0);
+    if (viewName === 'story') renderStoryView();
+    if (viewName === 'editor') renderEditorView();
+    if (viewName === 'assets') renderAssetsView();
+    if (viewName === 'preview') renderPreviewView();
+  };
+
+  window.openAssetTab = function(sub) {
+    switchView('assets');
+    switchAssetSubTab(sub);
+  };
+
+  window.switchAssetSubTab = function(sub) {
+    const isChar = sub === 'characters';
+    document.getElementById('asset-characters').style.display = isChar ? 'block' : 'none';
+    document.getElementById('asset-backgrounds').style.display = isChar ? 'none' : 'block';
+    document.getElementById('segCharBtn').classList.toggle('active', isChar);
+    document.getElementById('segBgBtn').classList.toggle('active', !isChar);
+  };
+
+  // ==================== SECTION 1: STORY TO SCENES ====================
+  function renderStoryView() {
+    const proj = getProject();
+    document.getElementById('storyInput').value = proj.storyText || '';
+    document.getElementById('defaultStyleSelect').value = proj.defaultStyle || '2D Indian Comic Style';
+    document.getElementById('defaultRatioSelect').value = proj.defaultQuality || '4K Ultra Detailed, 16:9';
+
+    document.getElementById('storyStats').innerHTML =
+      '<span class="stat-pill">Scenes: <b>' + proj.scenes.length + '</b></span>' +
+      '<span class="stat-pill">Characters: <b>' + proj.characters.length + '</b></span>' +
+      '<span class="stat-pill">Backgrounds: <b>' + proj.backgrounds.length + '</b></span>';
+
+    const listEl = document.getElementById('storySceneList');
+    if (!proj.scenes.length) {
+      listEl.innerHTML = '<div style="color:var(--muted); font-size:13px;">कोई Scene नहीं है। ऊपर कहानी Paste करके Scenes बनाएँ।</div>';
+      return;
+    }
+    listEl.innerHTML = proj.scenes.map((sc, idx) => `
+      <div class="asset-item" style="cursor:pointer;" onclick="jumpToScene('${sc.id}')">
+        ${sc.imageData ? `<img src="${sc.imageData}" class="thumb-sm">` : `<div class="thumb-placeholder">🎬</div>`}
+        <div class="asset-info">
+          <div class="asset-name">Scene ${idx + 1}: ${escapeHtml(sc.title || ('Scene ' + (idx + 1)))}</div>
+          <div class="asset-desc">${escapeHtml(sc.story || 'कहानी विवरण खाली है...')}</div>
+          <div style="font-size:11px; color:var(--accent); margin-top:4px;">🎥 ${escapeHtml(sc.cameraAngle || 'Medium Shot')} • Edit करने के लिए टैप करें</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.splitStoryToScenes = function() {
+    const proj = getProject();
+    const raw = document.getElementById('storyInput').value.trim();
+    if (!raw) {
+      showToast('पहले अपनी कहानी Paste करें!');
+      return;
+    }
+    proj.storyText = raw;
+    proj.defaultStyle = document.getElementById('defaultStyleSelect').value;
+    proj.defaultQuality = document.getElementById('defaultRatioSelect').value;
+
+    const mode = document.getElementById('splitMode').value;
+    const actionMode = document.getElementById('splitActionMode').value;
+
+    let chunks = [];
+    // Check explicit scene markers first
+    const markerRegex = /(?:^|\n)\s*(?:scene|दृश्य|सीन)\s*\d+\s*[:\-–.]?\s*/gi;
+    if (markerRegex.test(raw)) {
+      chunks = raw.split(/(?:^|\n)\s*(?:scene|दृश्य|सीन)\s*\d+\s*[:\-–.]?\s*/gi)
+        .map(s => s.trim()).filter(Boolean);
+    } else if (mode === 'compact') {
+      chunks = raw.split(/\n\s*\n+/).map(s => s.trim()).filter(Boolean);
+      if (chunks.length <= 1) {
+        chunks = splitSentences(raw, 3);
+      }
+    } else if (mode === 'detailed') {
+      chunks = splitSentences(raw, 1);
+    } else {
+      // Auto Smart
+      const paras = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (paras.length >= 3) {
+        paras.forEach(p => {
+          if (p.length > 260) {
+            chunks.push(...splitSentences(p, 2));
+          } else {
+            chunks.push(p);
+          }
+        });
+      } else {
+        chunks = splitSentences(raw, 2);
+      }
+    }
+
+    if (!chunks.length) chunks = [raw];
+
+    const startIndex = actionMode === 'append' ? proj.scenes.length : 0;
+    const newScenes = chunks.map((text, i) => {
+      const sc = createEmptyScene(startIndex + i + 1, proj.defaultStyle, proj.defaultQuality);
+      sc.story = text;
+      sc.title = makeShortTitle(text, startIndex + i + 1);
+      sc.imageSubject = text;
+
+      // Auto-tag existing characters mentioned in this scene
+      const lower = text.toLowerCase();
+      proj.characters.forEach(ch => {
+        if (ch.name && lower.includes(ch.name.toLowerCase())) {
+          sc.characterIds.push(ch.id);
+        }
+      });
+      // Auto-tag existing background if mentioned
+      for (const bg of proj.backgrounds) {
+        if ((bg.name && lower.includes(bg.name.toLowerCase())) || (bg.category && lower.includes(bg.category.toLowerCase()))) {
+          sc.backgroundId = bg.id;
+          sc.bgDetail = bg.detail || bg.name;
+          if (bg.lighting) sc.lighting = bg.lighting;
+          break;
+        }
+      }
+      sc.finalPrompt = compileScenePrompt(proj, sc);
+      return sc;
+    });
+
+    if (actionMode === 'replace') {
+      proj.scenes = newScenes;
+    } else {
+      proj.scenes = proj.scenes.concat(newScenes);
+    }
+    activeSceneId = proj.scenes[0].id;
+    saveState();
+    renderAll();
+    showToast(newScenes.length + ' Scenes तैयार हो गए!');
+  };
+
+  function splitSentences(text, groupSize) {
+    // Split on Hindi purna viram (।), English period, ?, !, or newline
+    const parts = text.split(/(?<=[।.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < parts.length; i += groupSize) {
+      out.push(parts.slice(i, i + groupSize).join(' '));
+    }
+    return out;
+  }
+
+  function makeShortTitle(text, num) {
+    const clean = text.replace(/\s+/g, ' ').trim();
+    const words = clean.split(' ').slice(0, 6).join(' ');
+    return words.length > 38 ? words.slice(0, 38) + '…' : (words || ('Scene ' + num));
+  }
+
+  window.loadSampleStory = function() {
+    const proj = getProject();
+    const sample =
+      'रात के बारह बज चुके थे। रामू पुराने रेलवे स्टेशन के सुनसान प्लेटफॉर्म पर अकेला खड़ा था और चारों तरफ घना कोहरा छाया हुआ था।\n\n' +
+      'अचानक जंगल की तरफ से बूढ़ा चौकीदार हाथ में जलती लालटेन लेकर आया। उसके चेहरे पर अजीब सा डर था।\n\n' +
+      'चौकीदार ने रामू से कहा कि ईंट के भट्ठे के पास श्याम को आखिरी बार देखा गया था। दोनों तेज़ कदमों से भट्ठे की तरफ चल पड़े।\n\n' +
+      'ईंट के भट्ठे के पास पहुँचते ही उन्होंने देखा कि पुरानी चिमनी के नीचे श्याम डरा हुआ बैठा था और आसमान की तरफ इशारा कर रहा था।';
+    document.getElementById('storyInput').value = sample;
+    proj.storyText = sample;
+
+    if (!proj.characters.length) {
+      proj.characters.push(
+        {
+          id: uid('ch'), name: 'रामू', age: '26 years old', face: 'wheatish skin, sharp features, anxious eyes',
+          hair: 'short messy black hair', eyes: 'dark brown eyes', clothes: 'faded blue kurta, dark jeans, wool shawl',
+          shoes: 'dusty brown sandals', body: 'lean average build', identity: 'silver ring on right hand',
+          artStyle: '2D Indian Comic Style', imageData: ''
+        },
+        {
+          id: uid('ch'), name: 'चौकीदार', age: '58 years old', face: 'wrinkled weathered face, thick white handlebar mustache',
+          hair: 'grey hair under khaki cap', eyes: 'deep alert eyes', clothes: 'old khaki watchman uniform, heavy wool coat',
+          shoes: 'worn black boots', body: 'tall sturdy build', identity: 'holds an antique brass lantern',
+          artStyle: '2D Indian Comic Style', imageData: ''
+        },
+        {
+          id: uid('ch'), name: 'श्याम', age: '24 years old', face: 'round face, pale scared expression',
+          hair: 'medium wavy black hair', eyes: 'wide frightened eyes', clothes: 'mustard sweater, black trousers',
+          shoes: 'white canvas shoes', body: 'slim build', identity: 'small backpack on shoulders',
+          artStyle: '2D Indian Comic Style', imageData: ''
+        }
+      );
+    }
+    if (!proj.backgrounds.length) {
+      proj.backgrounds.push(
+        { id: uid('bg'), name: 'रेलवे स्टेशन', category: 'रेलवे स्टेशन', detail: BG_PRESETS[3].detail, lighting: BG_PRESETS[3].lighting, imageData: '' },
+        { id: uid('bg'), name: 'ईंट का भट्ठा', category: 'ईंट का भट्ठा', detail: BG_PRESETS[4].detail, lighting: BG_PRESETS[4].lighting, imageData: '' }
+      );
+    }
+    saveState();
+    splitStoryToScenes();
+  };
+
+  window.jumpToScene = function(id) {
+    activeSceneId = id;
+    switchView('editor');
+  };
+
+  // ==================== SECTION 2, 6, 7, 8: UNIFIED SCENE EDITOR ====================
+  function renderEditorView() {
+    const proj = getProject();
+    const strip = document.getElementById('sceneStrip');
+    strip.innerHTML = proj.scenes.map((sc, idx) => `
+      <button class="scene-pill ${sc.id === activeSceneId ? 'active' : ''}" onclick="selectScene('${sc.id}')">
+        <span>Scene ${idx + 1}</span>
+        ${sc.imageData ? '<span class="dot"></span>' : ''}
+      </button>
+    `).join('');
+
+    const sc = getActiveScene();
+    const emptyEl = document.getElementById('editorEmptyState');
+    const bodyEl = document.getElementById('editorBody');
+    const tbEl = document.getElementById('sceneToolbar');
+
+    if (!sc) {
+      emptyEl.style.display = 'block';
+      bodyEl.style.display = 'none';
+      tbEl.style.display = 'none';
+      return;
+    }
+    emptyEl.style.display = 'none';
+    bodyEl.style.display = 'block';
+    tbEl.style.display = 'flex';
+
+    const idx = proj.scenes.findIndex(s => s.id === sc.id);
+    document.getElementById('editorSceneHeading').textContent = 'Scene ' + (idx + 1) + ' of ' + proj.scenes.length;
+
+    document.getElementById('scTitle').value = sc.title || '';
+    document.getElementById('scStory').value = sc.story || '';
+
+    const imgPrev = document.getElementById('scImagePreview');
+    const imgRem = document.getElementById('scImageRemoveBtn');
+    if (sc.imageData) {
+      imgPrev.src = sc.imageData;
+      imgPrev.style.display = 'block';
+      imgRem.style.display = 'inline-flex';
+    } else {
+      imgPrev.style.display = 'none';
+      imgRem.style.display = 'none';
+    }
+
+    // Characters Chips
+    const charWrap = document.getElementById('sceneCharChips');
+    if (!proj.characters.length) {
+      charWrap.innerHTML = '<span style="font-size:12px; color:var(--muted);">कोई Character नहीं बना है। "+ Manage" दबाकर बनाएँ।</span>';
+    } else {
+      charWrap.innerHTML = proj.characters.map(ch => {
+        const active = (sc.characterIds || []).includes(ch.id);
+        return `<button type="button" class="chip ${active ? 'active' : ''}" onclick="toggleSceneCharacter('${ch.id}')">
+          ${ch.imageData ? `<img class="mini-ava" src="${ch.imageData}">` : '👤'}
+          <span>${escapeHtml(ch.name)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    // Background Select
+    const bgSel = document.getElementById('scBackgroundSelect');
+    bgSel.innerHTML = '<option value="">-- Background चुनें --</option>' +
+      proj.backgrounds.map(bg => `<option value="${bg.id}" ${sc.backgroundId === bg.id ? 'selected' : ''}>${escapeHtml(bg.name)} (${escapeHtml(bg.category)})</option>`).join('');
+
+    // Section 6: Camera & Action
+    document.getElementById('cameraChips').innerHTML = CAMERA_OPTIONS.map(cam =>
+      `<button type="button" class="chip ${sc.cameraAngle === cam ? 'active' : ''}" onclick="selectCamera('${cam}')">${cam}</button>`
+    ).join('');
+
+    document.getElementById('scAction').value = sc.action || '';
+    document.getElementById('scLooking').value = sc.looking || '';
+    document.getElementById('scPosition').value = sc.position || '';
+    document.getElementById('scExpression').value = sc.expression || '';
+
+    renderQuickFillChips('lookingChips', LOOKING_PRESETS, 'scLooking');
+    renderQuickFillChips('positionChips', POSITION_PRESETS, 'scPosition');
+    renderQuickFillChips('expressionChips', EXPRESSION_PRESETS, 'scExpression');
+
+    // Section 8: Image Detail Option (10 fields)
+    document.getElementById('imgSubject').value = sc.imageSubject || '';
+    document.getElementById('imgBgDetail').value = sc.bgDetail || '';
+    document.getElementById('imgLighting').value = sc.lighting || '';
+    document.getElementById('imgCameraMirror').value = sc.cameraAngle || '';
+    document.getElementById('imgPosMirror').value = sc.position || '';
+    document.getElementById('imgActionMirror').value = sc.action || '';
+    document.getElementById('imgStyle').value = sc.imageStyle || proj.defaultStyle || '';
+    document.getElementById('imgQuality').value = sc.imageQuality || proj.defaultQuality || '';
+    document.getElementById('imgNegative').value = sc.negativePrompt || '';
+
+    renderQuickFillChips('lightingChips', LIGHTING_PRESETS, 'imgLighting');
+    renderQuickFillChips('styleQuickChips', STYLE_PRESETS, 'imgStyle');
+    renderAppendChips('negativeChips', NEGATIVE_PRESETS, 'imgNegative');
+
+    // Section 7: Final Prompt
+    if (!sc.manualPrompt && !sc.finalPrompt) {
+      sc.finalPrompt = compileScenePrompt(proj, sc);
+    }
+    document.getElementById('finalPromptBox').value = sc.finalPrompt || '';
+  }
+
+  function renderQuickFillChips(containerId, items, targetInputId) {
+    document.getElementById(containerId).innerHTML = items.map(item =>
+      `<button type="button" class="chip" onclick="setInputValue('${targetInputId}', '${escapeAttr(item)}')">${escapeHtml(item)}</button>`
+    ).join('');
+  }
+
+  function renderAppendChips(containerId, items, targetInputId) {
+    document.getElementById(containerId).innerHTML = items.map(item =>
+      `<button type="button" class="chip" onclick="appendInputValue('${targetInputId}', '${escapeAttr(item)}')">+ ${escapeHtml(item)}</button>`
+    ).join('');
+  }
+
+  window.setInputValue = function(inputId, val) {
+    document.getElementById(inputId).value = val;
+    onSceneFieldChange();
+  };
+
+  window.appendInputValue = function(inputId, val) {
+    const el = document.getElementById(inputId);
+    const cur = el.value.trim();
+    if (!cur.toLowerCase().includes(val.toLowerCase())) {
+      el.value = cur ? (cur + ', ' + val) : val;
+      onSceneFieldChange();
+    }
+  };
+
+  window.selectScene = function(id) {
+    activeSceneId = id;
+    renderEditorView();
+  };
+
+  window.addNewScene = function() {
+    const proj = getProject();
+    const sc = createEmptyScene(proj.scenes.length + 1, proj.defaultStyle, proj.defaultQuality);
+    proj.scenes.push(sc);
+    activeSceneId = sc.id;
+    saveState();
+    renderProjectBar();
+    renderEditorView();
+    showToast('नया Scene जुड़ गया!');
+  };
+
+  window.duplicateCurrentScene = function() {
+    const proj = getProject();
+    const sc = getActiveScene();
+    if (!sc) return;
+    const idx = proj.scenes.findIndex(s => s.id === sc.id);
+    const copy = JSON.parse(JSON.stringify(sc));
+    copy.id = uid('sc');
+    copy.title = (copy.title || 'Scene') + ' (Copy)';
+    proj.scenes.splice(idx + 1, 0, copy);
+    activeSceneId = copy.id;
+    saveState();
+    renderProjectBar();
+    renderEditorView();
+    showToast('Scene Duplicate हो गया!');
+  };
+
+  window.moveCurrentScene = function(dir) {
+    const proj = getProject();
+    const idx = proj.scenes.findIndex(s => s.id === activeSceneId);
+    const target = idx + dir;
+    if (idx < 0 || target < 0 || target >= proj.scenes.length) return;
+    const tmp = proj.scenes[idx];
+    proj.scenes[idx] = proj.scenes[target];
+    proj.scenes[target] = tmp;
+    saveState();
+    renderEditorView();
+    showToast('Scene का क्रम बदल गया');
+  };
+
+  window.deleteCurrentScene = function() {
+    const proj = getProject();
+    const sc = getActiveScene();
+    if (!sc) return;
+    if (!confirm('क्या आप इस Scene को Delete करना चाहते हैं?')) return;
+    const idx = proj.scenes.findIndex(s => s.id === sc.id);
+    proj.scenes.splice(idx, 1);
+    activeSceneId = proj.scenes[Math.max(0, idx - 1)] ? proj.scenes[Math.max(0, idx - 1)].id : null;
+    saveState();
+    renderProjectBar();
+    renderEditorView();
+    showToast('Scene Delete हो गया');
+  };
+
+  window.toggleSceneCharacter = function(charId) {
+    const sc = getActiveScene();
+    if (!sc) return;
+    if (!sc.characterIds) sc.characterIds = [];
+    const pos = sc.characterIds.indexOf(charId);
+    if (pos >= 0) sc.characterIds.splice(pos, 1);
+    else sc.characterIds.push(charId);
+    if (!sc.manualPrompt) sc.finalPrompt = compileScenePrompt(getProject(), sc);
+    saveState();
+    renderEditorView();
+  };
+
+  window.onSceneBackgroundSelect = function() {
+    const proj = getProject();
+    const sc = getActiveScene();
+    if (!sc) return;
+    const bgId = document.getElementById('scBackgroundSelect').value;
+    sc.backgroundId = bgId;
+    const bg = proj.backgrounds.find(b => b.id === bgId);
+    if (bg) {
+      sc.bgDetail = bg.detail || bg.name;
+      if (bg.lighting && !sc.lighting) sc.lighting = bg.lighting;
+    }
+    if (!sc.manualPrompt) sc.finalPrompt = compileScenePrompt(proj, sc);
+    saveState();
+    renderEditorView();
+  };
+
+  window.selectCamera = function(cam) {
+    const sc = getActiveScene();
+    if (!sc) return;
+    sc.cameraAngle = cam;
+    document.getElementById('imgCameraMirror').value = cam;
+    if (!sc.manualPrompt) {
+      sc.finalPrompt = compileScenePrompt(getProject(), sc);
+      document.getElementById('finalPromptBox').value = sc.finalPrompt;
+    }
+    saveState();
+    renderEditorView();
+  };
+
+  window.onMirrorFieldChange = function(field, val) {
+    if (field === 'cameraAngle') {
+      const sc = getActiveScene();
+      if (sc) sc.cameraAngle = val;
+    } else if (field === 'position') {
+      document.getElementById('scPosition').value = val;
+    } else if (field === 'action') {
+      document.getElementById('scAction').value = val;
+    }
+    onSceneFieldChange();
+  };
+
+  window.onSceneFieldChange = function() {
+    const proj = getProject();
+    const sc = getActiveScene();
+    if (!sc) return;
+    sc.title = document.getElementById('scTitle').value;
+    sc.story = document.getElementById('scStory').value;
+    sc.action = document.getElementById('scAction').value;
+    sc.looking = document.getElementById('scLooking').value;
+    sc.position = document.getElementById('scPosition').value;
+    sc.expression = document.getElementById('scExpression').value;
+
+    sc.imageSubject = document.getElementById('imgSubject').value;
+    sc.bgDetail = document.getElementById('imgBgDetail').value;
+    sc.lighting = document.getElementById('imgLighting').value;
+    sc.cameraAngle = document.getElementById('imgCameraMirror').value || sc.cameraAngle;
+    sc.imageStyle = document.getElementById('imgStyle').value;
+    sc.imageQuality = document.getElementById('imgQuality').value;
+    sc.negativePrompt = document.getElementById('imgNegative').value;
+
+    // Keep mirror inputs synced
+    document.getElementById('imgPosMirror').value = sc.position;
+    document.getElementById('imgActionMirror').value = sc.action;
+
+    if (!sc.manualPrompt) {
+      sc.finalPrompt = compileScenePrompt(proj, sc);
+      document.getElementById('finalPromptBox').value = sc.finalPrompt;
+    }
+    saveState();
+    document.getElementById('saveBadge').textContent = 'Saved ✓';
+  };
+
+  window.onManualPromptEdit = function() {
+    const sc = getActiveScene();
+    if (!sc) return;
+    sc.finalPrompt = document.getElementById('finalPromptBox').value;
+    sc.manualPrompt = true;
+    saveState();
+  };
+
+  window.rebuildFinalPrompt = function(notify) {
+    const proj = getProject();
+    const sc = getActiveScene();
+    if (!sc) return;
+    sc.manualPrompt = false;
+    sc.finalPrompt = compileScenePrompt(proj, sc);
+    document.getElementById('finalPromptBox').value = sc.finalPrompt;
+    saveState();
+    if (notify) showToast('Final Image Prompt तैयार हो गया!');
+  };
+
+  window.saveActiveScene = function(notify) {
+    onSceneFieldChange();
+    if (notify) showToast('Scene Save हो गया!');
+  };
+
+  window.handleSceneImageUpload = function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    compressImageFile(file, 760, function(dataUrl) {
+      const sc = getActiveScene();
+      if (!sc) return;
+      sc.imageData = dataUrl;
+      saveState();
+      renderEditorView();
+      showToast('Scene Image जुड़ गई!');
+    });
+    ev.target.value = '';
+  };
+
+  window.removeSceneImage = function() {
+    const sc = getActiveScene();
+    if (!sc) return;
+    sc.imageData = '';
+    saveState();
+    renderEditorView();
+  };
+
+  window.copyFinalPrompt = function() {
+    const txt = document.getElementById('finalPromptBox').value;
+    copyTextValue(txt);
+  };
+
+  window.copyNegativePrompt = function() {
+    const txt = document.getElementById('imgNegative').value;
+    copyTextValue(txt);
+  };
+
+  window.sendToImageGen = function() {
+    const txt = document.getElementById('finalPromptBox').value;
+    if (window.AndroidBridge && typeof window.AndroidBridge.openImageGenerator === 'function') {
+      window.AndroidBridge.openImageGenerator(txt);
+    } else {
+      copyTextValue(txt);
+      showToast('Prompt Copied! ऊपर Image Gen टैब खोलें');
+    }
+  };
+
+  function buildCharacterPrompt(ch) {
+    const parts = [];
+    if (ch.name) parts.push(ch.name);
+    if (ch.age) parts.push(ch.age);
+    if (ch.body) parts.push(ch.body);
+    if (ch.face) parts.push('face: ' + ch.face);
+    if (ch.hair) parts.push('hair: ' + ch.hair);
+    if (ch.eyes) parts.push('eyes: ' + ch.eyes);
+    if (ch.clothes) parts.push('wearing ' + ch.clothes);
+    if (ch.shoes) parts.push('shoes: ' + ch.shoes);
+    if (ch.identity) parts.push('distinctive identity: ' + ch.identity);
+    if (ch.artStyle) parts.push('style: ' + ch.artStyle);
+    return parts.join(', ');
+  }
+
+  function compileScenePrompt(proj, sc) {
+    const segments = [];
+    if (sc.cameraAngle) segments.push(sc.cameraAngle);
+    if (sc.imageStyle) segments.push(sc.imageStyle);
+
+    // Character Detail Prompts
+    const chars = (sc.characterIds || [])
+      .map(id => proj.characters.find(c => c.id === id))
+      .filter(Boolean);
+    if (chars.length) {
+      segments.push('Characters: ' + chars.map(c => '(' + buildCharacterPrompt(c) + ')').join(' and '));
+    }
+
+    // Subject & Scene Description
+    const subj = (sc.imageSubject || '').trim();
+    const story = (sc.story || '').trim();
+    if (subj) {
+      segments.push('Scene: ' + subj);
+    } else if (story) {
+      segments.push('Scene: ' + story);
+    }
+
+    // Action, Position, Gaze, Expression
+    const actionBits = [];
+    if (sc.action) actionBits.push('action: ' + sc.action);
+    if (sc.position) actionBits.push('position: ' + sc.position);
+    if (sc.looking) actionBits.push('looking towards: ' + sc.looking);
+    if (sc.expression) actionBits.push('facial expression: ' + sc.expression);
+    if (actionBits.length) segments.push(actionBits.join(', '));
+
+    // Background Detail
+    const bgObj = proj.backgrounds.find(b => b.id === sc.backgroundId);
+    const bgText = (sc.bgDetail || (bgObj ? (bgObj.detail || bgObj.name) : '')).trim();
+    if (bgText) segments.push('Background: ' + bgText);
+
+    // Lighting
+    const lightText = (sc.lighting || (bgObj ? bgObj.lighting : '') || '').trim();
+    if (lightText) segments.push('Lighting: ' + lightText);
+
+    // Quality & Ratio
+    if (sc.imageQuality) segments.push(sc.imageQuality);
+
+    return segments.join('. ') + (segments.length ? '.' : '');
+  }
+
+  // ==================== SECTIONS 3, 4 & 5: ASSETS ====================
+  function renderAssetsView() {
+    const proj = getProject();
+
+    // Character list
+    const chList = document.getElementById('characterList');
+    if (!proj.characters.length) {
+      chList.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">अभी कोई Character नहीं है। ऊपर "+ नया Character" दबाएँ।</div>';
+    } else {
+      chList.innerHTML = proj.characters.map(ch => {
+        const usedCount = proj.scenes.filter(s => (s.characterIds || []).includes(ch.id)).length;
+        const promptStr = buildCharacterPrompt(ch);
+        return `
+          <div class="asset-item">
+            ${ch.imageData ? `<img src="${ch.imageData}" class="thumb-sm">` : `<div class="thumb-placeholder">👤</div>`}
+            <div class="asset-info">
+              <div class="asset-name">${escapeHtml(ch.name)} ${ch.age ? `<span style="font-size:11.5px; color:var(--muted);">(${escapeHtml(ch.age)})</span>` : ''}</div>
+              <div class="asset-desc">${escapeHtml(promptStr)}</div>
+              <div class="row" style="margin-top:6px;">
+                <span style="font-size:11px; color:var(--accent);">🎬 ${usedCount} Scenes</span>
+                <button class="btn-secondary btn-sm" onclick="openCharacterModal('${ch.id}')">✏️ Edit</button>
+                <button class="btn-secondary btn-sm" onclick="copyCharacterPrompt('${ch.id}')">📋 Prompt</button>
+                <button class="btn-danger btn-sm" onclick="deleteCharacter('${ch.id}')">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Background Preset Chips
+    document.getElementById('bgPresetChips').innerHTML = BG_PRESETS.map((p, i) =>
+      `<button type="button" class="chip" onclick="quickAddBgPreset(${i})">+ ${p.name}</button>`
+    ).join('');
+
+    // Background list
+    const bgList = document.getElementById('backgroundList');
+    if (!proj.backgrounds.length) {
+      bgList.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">अभी कोई Background नहीं है। ऊपर Preset टैप करें या "+ नया Background" बनाएँ।</div>';
+    } else {
+      bgList.innerHTML = proj.backgrounds.map(bg => {
+        const usedCount = proj.scenes.filter(s => s.backgroundId === bg.id).length;
+        return `
+          <div class="asset-item">
+            ${bg.imageData ? `<img src="${bg.imageData}" class="thumb-sm">` : `<div class="thumb-placeholder">🏞️</div>`}
+            <div class="asset-info">
+              <div class="asset-name">${escapeHtml(bg.name)} <span style="font-size:11px; color:var(--muted);">[${escapeHtml(bg.category)}]</span></div>
+              <div class="asset-desc">${escapeHtml(bg.detail || 'कोई विवरण नहीं')}</div>
+              <div class="row" style="margin-top:6px;">
+                <span style="font-size:11px; color:var(--accent);">🎬 ${usedCount} Scenes</span>
+                <button class="btn-secondary btn-sm" onclick="openBackgroundModal('${bg.id}')">✏️ Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteBackground('${bg.id}')">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  window.openCharacterModal = function(id) {
+    const proj = getProject();
+    const ch = id ? proj.characters.find(c => c.id === id) : null;
+    document.getElementById('chEditId').value = ch ? ch.id : '';
+    document.getElementById('chName').value = ch ? ch.name : '';
+    document.getElementById('chAge').value = ch ? ch.age : '';
+    document.getElementById('chFace').value = ch ? ch.face : '';
+    document.getElementById('chHair').value = ch ? ch.hair : '';
+    document.getElementById('chEyes').value = ch ? ch.eyes : '';
+    document.getElementById('chClothes').value = ch ? ch.clothes : '';
+    document.getElementById('chShoes').value = ch ? ch.shoes : '';
+    document.getElementById('chBody').value = ch ? ch.body : '';
+    document.getElementById('chIdentity').value = ch ? ch.identity : '';
+    document.getElementById('chArtStyle').value = ch ? ch.artStyle : (proj.defaultStyle || '2D Indian Comic Style');
+    tempCharImg = ch ? (ch.imageData || '') : '';
+    refreshCharImgUI();
+    updateCharPromptPreview();
+    document.getElementById('charModal').classList.add('open');
+  };
+
+  function refreshCharImgUI() {
+    const p = document.getElementById('chImgPreview');
+    const r = document.getElementById('chImgRemove');
+    if (tempCharImg) { p.src = tempCharImg; p.style.display = 'block'; r.style.display = 'inline-flex'; }
+    else { p.style.display = 'none'; r.style.display = 'none'; }
+  }
+
+  window.handleCharImageUpload = function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    compressImageFile(file, 480, function(url) {
+      tempCharImg = url;
+      refreshCharImgUI();
+    });
+    ev.target.value = '';
+  };
+
+  window.removeCharImage = function() {
+    tempCharImg = '';
+    refreshCharImgUI();
+  };
+
+  window.updateCharPromptPreview = function() {
+    const dummy = {
+      name: document.getElementById('chName').value.trim(),
+      age: document.getElementById('chAge').value.trim(),
+      face: document.getElementById('chFace').value.trim(),
+      hair: document.getElementById('chHair').value.trim(),
+      eyes: document.getElementById('chEyes').value.trim(),
+      clothes: document.getElementById('chClothes').value.trim(),
+      shoes: document.getElementById('chShoes').value.trim(),
+      body: document.getElementById('chBody').value.trim(),
+      identity: document.getElementById('chIdentity').value.trim(),
+      artStyle: document.getElementById('chArtStyle').value.trim()
+    };
+    document.getElementById('chPromptPreview').value = buildCharacterPrompt(dummy);
+  };
+
+  window.saveCharacterModal = function() {
+    const name = document.getElementById('chName').value.trim();
+    if (!name) { showToast('Character का नाम लिखना ज़रूरी है'); return; }
+    const proj = getProject();
+    const editId = document.getElementById('chEditId').value;
+    const obj = {
+      id: editId || uid('ch'),
+      name,
+      age: document.getElementById('chAge').value.trim(),
+      face: document.getElementById('chFace').value.trim(),
+      hair: document.getElementById('chHair').value.trim(),
+      eyes: document.getElementById('chEyes').value.trim(),
+      clothes: document.getElementById('chClothes').value.trim(),
+      shoes: document.getElementById('chShoes').value.trim(),
+      body: document.getElementById('chBody').value.trim(),
+      identity: document.getElementById('chIdentity').value.trim(),
+      artStyle: document.getElementById('chArtStyle').value.trim(),
+      imageData: tempCharImg
+    };
+    if (editId) {
+      const idx = proj.characters.findIndex(c => c.id === editId);
+      if (idx >= 0) proj.characters[idx] = obj;
+    } else {
+      proj.characters.push(obj);
+    }
+    // Auto-refresh non-manual scene prompts using this character
+    proj.scenes.forEach(s => {
+      if (!s.manualPrompt && (s.characterIds || []).includes(obj.id)) {
+        s.finalPrompt = compileScenePrompt(proj, s);
+      }
+    });
+    saveState();
+    closeModal('charModal');
+    renderAssetsView();
+    showToast('Character Save हो गया!');
+  };
+
+  window.copyCharacterPrompt = function(id) {
+    const ch = getProject().characters.find(c => c.id === id);
+    if (ch) copyTextValue(buildCharacterPrompt(ch));
+  };
+
+  window.deleteCharacter = function(id) {
+    if (!confirm('इस Character को Delete करें?')) return;
+    const proj = getProject();
+    proj.characters = proj.characters.filter(c => c.id !== id);
+    proj.scenes.forEach(s => {
+      s.characterIds = (s.characterIds || []).filter(cid => cid !== id);
+    });
+    saveState();
+    renderAssetsView();
+    showToast('Character Delete हो गया');
+  };
+
+  // Backgrounds
+  window.quickAddBgPreset = function(idx) {
+    const p = BG_PRESETS[idx];
+    const proj = getProject();
+    proj.backgrounds.push({
+      id: uid('bg'),
+      name: p.name,
+      category: p.cat,
+      detail: p.detail,
+      lighting: p.lighting,
+      imageData: ''
+    });
+    saveState();
+    renderAssetsView();
+    showToast(p.name + ' Background जुड़ गया!');
+  };
+
+  window.openBackgroundModal = function(id) {
+    const proj = getProject();
+    const bg = id ? proj.backgrounds.find(b => b.id === id) : null;
+    document.getElementById('bgEditId').value = bg ? bg.id : '';
+    document.getElementById('bgName').value = bg ? bg.name : '';
+    document.getElementById('bgCategory').value = bg ? bg.category : 'गाँव';
+    document.getElementById('bgDetail').value = bg ? bg.detail : '';
+    document.getElementById('bgLighting').value = bg ? bg.lighting : '';
+    tempBgImg = bg ? (bg.imageData || '') : '';
+    refreshBgImgUI();
+    document.getElementById('bgModal').classList.add('open');
+  };
+
+  function refreshBgImgUI() {
+    const p = document.getElementById('bgImgPreview');
+    const r = document.getElementById('bgImgRemove');
+    if (tempBgImg) { p.src = tempBgImg; p.style.display = 'block'; r.style.display = 'inline-flex'; }
+    else { p.style.display = 'none'; r.style.display = 'none'; }
+  }
+
+  window.handleBgImageUpload = function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    compressImageFile(file, 640, function(url) {
+      tempBgImg = url;
+      refreshBgImgUI();
+    });
+    ev.target.value = '';
+  };
+
+  window.removeBgImage = function() {
+    tempBgImg = '';
+    refreshBgImgUI();
+  };
+
+  window.saveBackgroundModal = function() {
+    const name = document.getElementById('bgName').value.trim();
+    if (!name) { showToast('Background का नाम लिखें'); return; }
+    const proj = getProject();
+    const editId = document.getElementById('bgEditId').value;
+    const obj = {
+      id: editId || uid('bg'),
+      name,
+      category: document.getElementById('bgCategory').value,
+      detail: document.getElementById('bgDetail').value.trim(),
+      lighting: document.getElementById('bgLighting').value.trim(),
+      imageData: tempBgImg
+    };
+    if (editId) {
+      const idx = proj.backgrounds.findIndex(b => b.id === editId);
+      if (idx >= 0) proj.backgrounds[idx] = obj;
+    } else {
+      proj.backgrounds.push(obj);
+    }
+    saveState();
+    closeModal('bgModal');
+    renderAssetsView();
+    showToast('Background Save हो गया!');
+  };
+
+  window.deleteBackground = function(id) {
+    if (!confirm('इस Background को Delete करें?')) return;
+    const proj = getProject();
+    proj.backgrounds = proj.backgrounds.filter(b => b.id !== id);
+    proj.scenes.forEach(s => { if (s.backgroundId === id) s.backgroundId = ''; });
+    saveState();
+    renderAssetsView();
+    showToast('Background Delete हो गया');
+  };
+
+  window.closeModal = function(id) {
+    document.getElementById(id).classList.remove('open');
+  };
+
+  // ==================== SECTION 9: STORYBOARD PREVIEW ====================
+  window.setPreviewCols = function(cols) {
+    state.previewCols = cols;
+    saveState();
+    renderPreviewView();
+  };
+
+  function renderPreviewView() {
+    const proj = getProject();
+    const grid = document.getElementById('previewGrid');
+    grid.className = 'preview-grid' + (state.previewCols === 2 ? ' cols-2' : '');
+
+    if (!proj.scenes.length) {
+      grid.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">अभी कोई Scene नहीं है।</div>';
+      return;
+    }
+
+    grid.innerHTML = proj.scenes.map((sc, idx) => {
+      const chars = (sc.characterIds || []).map(id => proj.characters.find(c => c.id === id)).filter(Boolean);
+      const bg = proj.backgrounds.find(b => b.id === sc.backgroundId);
+      const imgSrc = sc.imageData || (bg && bg.imageData) || '';
+      const promptTxt = sc.finalPrompt || compileScenePrompt(proj, sc);
+      return `
+        <div class="sb-card">
+          <div class="sb-frame">
+            ${imgSrc ? `<img src="${imgSrc}" alt="Scene ${idx + 1}">` : `<div style="text-align:center; color:var(--muted); padding:10px;"><div style="font-size:26px;">🎬</div><div style="font-size:11px;">No Image Yet</div></div>`}
+            <span class="sb-badge">Scene ${idx + 1}</span>
+            <span class="sb-cam">${escapeHtml(sc.cameraAngle || 'Medium Shot')}</span>
+          </div>
+          <div class="sb-body">
+            <div style="font-weight:700; font-size:13.5px;">${escapeHtml(sc.title || ('Scene ' + (idx + 1)))}</div>
+            <div style="font-size:12px; color:#cbd5e1;">${escapeHtml(sc.story || '')}</div>
+            <div style="font-size:11px; color:var(--muted);">
+              ${chars.length ? '👤 ' + chars.map(c => escapeHtml(c.name)).join(', ') : ''}
+              ${bg ? (chars.length ? ' • ' : '') + '🏞️ ' + escapeHtml(bg.name) : ''}
+            </div>
+            <div class="sb-prompt-snip">${escapeHtml(promptTxt)}</div>
+            <div class="row" style="margin-top:auto;">
+              <button class="btn-secondary btn-sm" style="flex:1;" onclick="jumpToScene('${sc.id}')">✏️ Edit</button>
+              <button class="btn-primary btn-sm" style="flex:1;" onclick="copyScenePromptById('${sc.id}')">📋 Copy</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.copyScenePromptById = function(id) {
+    const proj = getProject();
+    const sc = proj.scenes.find(s => s.id === id);
+    if (!sc) return;
+    copyTextValue(sc.finalPrompt || compileScenePrompt(proj, sc));
+  };
+
+  // ==================== SECTION 10: EXPORT & BACKUP ====================
+  function safeFileBase() {
+    const name = (getProject().name || 'storyboard').replace(/[^\w\u0900-\u097F-]+/g, '_');
+    return name.slice(0, 32) || 'storyboard';
+  }
+
+  window.exportPDF = function() {
+    const proj = getProject();
+    const printEl = document.getElementById('printArea');
+    let html = `
+      <div class="p-header">
+        <h1 style="margin:0 0 4px 0;">${escapeHtml(proj.name)} – Storyboard</h1>
+        <div style="font-size:12px; color:#475569;">Total Scenes: ${proj.scenes.length} | Characters: ${proj.characters.length} | Backgrounds: ${proj.backgrounds.length}</div>
+      </div>
+    `;
+
+    if (proj.characters.length) {
+      html += '<h3>Characters</h3>';
+      proj.characters.forEach(c => {
+        html += `<div class="p-meta"><b>${escapeHtml(c.name)}</b>: ${escapeHtml(buildCharacterPrompt(c))}</div>`;
+      });
+    }
+
+    html += '<h3>Scenes</h3>';
+    proj.scenes.forEach((sc, i) => {
+      const chars = (sc.characterIds || []).map(id => proj.characters.find(c => c.id === id)).filter(Boolean).map(c => c.name);
+      const bg = proj.backgrounds.find(b => b.id === sc.backgroundId);
+      const promptTxt = sc.finalPrompt || compileScenePrompt(proj, sc);
+      html += `
+        <div class="p-scene">
+          <div style="font-weight:700; font-size:15px;">Scene ${i + 1}: ${escapeHtml(sc.title || '')}</div>
+          ${sc.imageData ? `<img class="p-img" src="${sc.imageData}">` : ''}
+          <div class="p-meta"><b>Story:</b> ${escapeHtml(sc.story || '-')}</div>
+          <div class="p-meta"><b>Camera:</b> ${escapeHtml(sc.cameraAngle || '-')} | <b>Characters:</b> ${escapeHtml(chars.join(', ') || '-')} | <b>Background:</b> ${escapeHtml(bg ? bg.name : '-')}</div>
+          <div class="p-meta"><b>Action:</b> ${escapeHtml(sc.action || '-')} | <b>Expression:</b> ${escapeHtml(sc.expression || '-')} | <b>Lighting:</b> ${escapeHtml(sc.lighting || '-')}</div>
+          <div class="p-prompt"><b>Final Image Prompt:</b><br>${escapeHtml(promptTxt)}</div>
+          ${sc.negativePrompt ? `<div class="p-meta" style="margin-top:4px;"><b>Negative Prompt:</b> ${escapeHtml(sc.negativePrompt)}</div>` : ''}
+        </div>
+      `;
+    });
+
+    printEl.innerHTML = html;
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.printStoryboard === 'function') {
+      window.AndroidBridge.printStoryboard(proj.name + ' Storyboard');
+    } else {
+      window.print();
+    }
+  };
+
+  window.exportFullText = function() {
+    const proj = getProject();
+    let out = '=== STORYBOARD: ' + proj.name + ' ===\n\n';
+    if (proj.characters.length) {
+      out += '--- CHARACTERS ---\n';
+      proj.characters.forEach((c, i) => {
+        out += (i + 1) + '. ' + c.name + '\n   Prompt: ' + buildCharacterPrompt(c) + '\n';
+      });
+      out += '\n';
+    }
+    if (proj.backgrounds.length) {
+      out += '--- BACKGROUNDS ---\n';
+      proj.backgrounds.forEach((b, i) => {
+        out += (i + 1) + '. ' + b.name + ' [' + b.category + ']\n   Detail: ' + (b.detail || '') + '\n';
+      });
+      out += '\n';
+    }
+    out += '--- SCENES ---\n\n';
+    proj.scenes.forEach((sc, i) => {
+      const chars = (sc.characterIds || []).map(id => proj.characters.find(c => c.id === id)).filter(Boolean).map(c => c.name);
+      const bg = proj.backgrounds.find(b => b.id === sc.backgroundId);
+      const promptTxt = sc.finalPrompt || compileScenePrompt(proj, sc);
+      out += 'SCENE ' + (i + 1) + ': ' + (sc.title || '') + '\n';
+      out += 'Story: ' + (sc.story || '') + '\n';
+      out += 'Characters: ' + (chars.join(', ') || 'None') + '\n';
+      out += 'Background: ' + (bg ? bg.name : 'None') + '\n';
+      out += 'Camera: ' + (sc.cameraAngle || '') + ' | Position: ' + (sc.position || '') + '\n';
+      out += 'Action: ' + (sc.action || '') + ' | Looking: ' + (sc.looking || '') + ' | Expression: ' + (sc.expression || '') + '\n';
+      out += 'Lighting: ' + (sc.lighting || '') + ' | Style: ' + (sc.imageStyle || '') + ' | Quality: ' + (sc.imageQuality || '') + '\n';
+      out += 'Final Prompt: ' + promptTxt + '\n';
+      if (sc.negativePrompt) out += 'Negative Prompt: ' + sc.negativePrompt + '\n';
+      out += '\n----------------------------------------\n\n';
+    });
+    saveFileDownload(safeFileBase() + '_Full_Storyboard.txt', out, 'text/plain');
+  };
+
+  window.exportAllPrompts = function() {
+    const proj = getProject();
+    let out = '=== ALL IMAGE PROMPTS: ' + proj.name + ' ===\n\n';
+    proj.scenes.forEach((sc, i) => {
+      const promptTxt = sc.finalPrompt || compileScenePrompt(proj, sc);
+      out += '[Scene ' + (i + 1) + ' - ' + (sc.title || '') + ']\n';
+      out += promptTxt + '\n';
+      if (sc.negativePrompt) out += 'Negative: ' + sc.negativePrompt + '\n';
+      out += '\n';
+    });
+    saveFileDownload(safeFileBase() + '_All_Prompts.txt', out, 'text/plain');
+  };
+
+  window.exportSceneList = function() {
+    const proj = getProject();
+    let out = '=== SCENE LIST: ' + proj.name + ' ===\n\n';
+    proj.scenes.forEach((sc, i) => {
+      const chars = (sc.characterIds || []).map(id => proj.characters.find(c => c.id === id)).filter(Boolean).map(c => c.name);
+      const bg = proj.backgrounds.find(b => b.id === sc.backgroundId);
+      out += (i + 1) + '. ' + (sc.title || ('Scene ' + (i + 1))) +
+        ' | Camera: ' + (sc.cameraAngle || '-') +
+        ' | Chars: ' + (chars.join(', ') || '-') +
+        ' | BG: ' + (bg ? bg.name : '-') + '\n' +
+        '   ' + (sc.story || '') + '\n\n';
+    });
+    saveFileDownload(safeFileBase() + '_Scene_List.txt', out, 'text/plain');
+  };
+
+  window.exportProjectBackup = function() {
+    const proj = getProject();
+    const payload = {
+      format: 'rk_image_storyboard_backup_v2',
+      exportedAt: new Date().toISOString(),
+      project: proj
+    };
+    saveFileDownload(safeFileBase() + '_Backup.json', JSON.stringify(payload, null, 2), 'application/json');
+  };
+
+  window.importProjectBackup = function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const imported = parsed.project || parsed;
+        if (!imported || !Array.isArray(imported.scenes)) {
+          showToast('गलत Backup फ़ाइल!');
+          return;
+        }
+        imported.id = uid('proj');
+        imported.name = (imported.name || 'Restored Project') + ' (Restored)';
+        state.projects.push(imported);
+        state.activeProjectId = imported.id;
+        activeSceneId = imported.scenes[0] ? imported.scenes[0].id : null;
+        saveState();
+        renderAll();
+        showToast('Project Backup सफलतापूर्वक खुल गया!');
+      } catch (err) {
+        showToast('Backup फ़ाइल पढ़ी नहीं जा सकी');
+      }
+    };
+    reader.readAsText(file);
+    ev.target.value = '';
+  };
+
+  // ==================== HELPERS ====================
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function escapeAttr(str) {
+    return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  function renderAll() {
+    renderProjectBar();
+    renderStoryView();
+    renderEditorView();
+    renderAssetsView();
+    renderPreviewView();
+  }
+
+  loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>
